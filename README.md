@@ -4,27 +4,31 @@
 
 Local hackathon prototype for Track 1 — Project Doomsday: The Multiverse Protocol. Investigate a synthetic employee activity snapshot, inspect model evidence, then compare four possible responses before recording a simulated decision. Nothing here changes real accounts, permissions, devices or files.
 
-## Deploy the password-protected demo on Render
+## Deploy on Render with optional authentication
 
 The [Render Blueprint](render.yaml) builds React and runs the API and both ML engines as **one web service**. [The hosted entry point](backend/hosted.py) serves the dashboard and its assets from the same HTTPS origin as the API. No separate frontend project, CORS configuration or database server is needed.
 
 1. Commit and push the deployment changes to your GitHub repository. Keep the repository root as the build directory. Confirm GitHub includes `render.yaml`, `frontend/package-lock.json`, `backend/hosted.py` and the model artifacts listed below. Do not commit a password or `.env` file.
 2. In the [Render dashboard](https://dashboard.render.com/), choose **New → Blueprint**, connect the GitHub repository, name the Blueprint `insiderlens`, choose `main` and leave the Blueprint path at `render.yaml`.
-3. When prompted for `INSIDER_PASSWORD`, use a password manager to generate a unique 32-character alphanumeric password. The service refuses to start without at least 20 printable ASCII characters. Save it privately. Check that the plan lists one **Free** web service, then click **Deploy Blueprint**.
-4. Wait for the service to become Live. Open its assigned HTTPS URL. In the browser login prompt use `analyst` and the password from step 3. The public `GET /api/health` should return `{"status":"ok"}`. Check that Overview shows 100 employees, trigger Data exfiltration and run Simulate Futures.
-5. Use the service's Environment settings to rotate the password after judging. Everyone with this shared login can edit or reset the demo. Use synthetic data only. Prefer a private browser window and close it after presenting. Hosted API writes require the `X-InsiderLens: dashboard` header; the React client supplies it automatically. Use local development mode for interactive Swagger writes.
+3. Set `INSIDER_AUTH_ENABLED` to `true` for login or `false` for public access. For `INSIDER_PASSWORD`, generate a unique 32-character alphanumeric password. You can leave it configured in both modes; public mode ignores it. Check the plan and click **Deploy Blueprint**.
+4. Once Live, open the assigned HTTPS URL in a private window. Protected mode prompts for username `analyst` and your password. Public mode opens directly. Check Overview and trigger a synthetic scenario. `GET /api/health` is always public.
+
+**Existing Render service:** After deploying this code, open the service → Environment → Environment Variables → Edit. Add or update both keys manually; Blueprint updates do not populate `sync: false` values. Choose **Save and deploy** after changing modes. No source edit is needed. See [Render environment variables](https://render.com/docs/configure-environment-variables).
+
+**GitHub Actions alternative:** Repository → Settings → Secrets and variables → Actions → New repository secret. Store `INSIDER_PASSWORD` there and use the Variables tab for `INSIDER_AUTH_ENABLED`. GitHub does not forward either to Render automatically. This repository uses a direct Blueprint deployment, not a workflow that synchronises settings, so set them on Render for this deployment. Never use a `VITE_` prefix for secrets.
+
+**Access rules:** Hosted mode defaults to `true` if the flag is missing. Invalid values stop startup. Protected mode requires at least 20 printable ASCII characters and allows reset. Public mode disables reset on the server and in the UI and limits all visitors together to 30 write requests per rolling minute (HTTP 429 with `Retry-After`). Visitors share the same state and can read notes, edit incidents and trigger scenarios. Use synthetic data only. Hosted writes require `X-InsiderLens: dashboard`, supplied by React; this header is not authentication.
 
 **Storage and cold starts:** [Render Free](https://render.com/docs/free) spins down after 15 minutes without inbound traffic. Its local SQLite file is lost on spin-down, restart or redeploy. The app automatically seeds fresh demo data. Open the site before judging and keep a local fallback. For durable SQLite, change the Blueprint to a paid web plan, attach a [persistent disk](https://render.com/docs/disks) mounted at `/var/data`, and set `INSIDER_DB=sqlite:////var/data/insiderlens.sqlite` before recording important data. Keep one instance and one worker.
 
-To try the hosted build locally after installing dependencies, stop any other API using the same database, then run:
+To try the hosted build locally, install the backend and frontend dependencies below, then stop any other API using the same database. Copy [.env.example](.env.example) to `.env` in the repository root if it does not exist. Set `INSIDER_AUTH_ENABLED=false` or set it to `true` and fill in `INSIDER_PASSWORD`. The root `.env` is Git-ignored. Process environment variables override file values. Restart the hosted server after edits. The separate development server (`backend.main:app`) does not apply these protections.
 
 ```powershell
 npm.cmd --prefix frontend run build
-$env:INSIDER_PASSWORD = (Get-Credential -UserName analyst -Message 'Enter a temporary demo password of at least 20 characters').GetNetworkCredential().Password
 .\.venv\Scripts\python.exe -m uvicorn backend.hosted:create_app --factory --host 127.0.0.1 --port 8080 --workers 1
 ```
 
-Open `http://127.0.0.1:8080` locally. After Ctrl+C, clear the temporary password with `Remove-Item Env:INSIDER_PASSWORD`. Never expose the password over public HTTP. For build errors check the Render build log; for startup failures check the password, model paths and service logs. See [Blueprint setup](https://render.com/docs/infrastructure-as-code).
+Open `http://127.0.0.1:8080` locally. Use HTTPS outside loopback. See [Blueprint setup](https://render.com/docs/infrastructure-as-code).
 
 ## Run locally (Windows 11 / PowerShell)
 
@@ -162,6 +166,6 @@ Active fraction `a = max(0, 1 − d/T)`. Disruption is `cost × a`. Residual pri
 npm.cmd --prefix frontend run build
 ```
 
-Verified locally: 11 supplied ML tests, 4 API integration tests and 2 hosted-mode tests passed. The API tests cover the five scenarios, graph, profiles, validation, deduplication, status and notes, replay controls, reset, shared timelines, parameter changes and decision persistence. Hosted tests check the password requirement, health route, assets and API access. Passing synthetic tests is not a real-world accuracy claim. The frontend build produces `frontend/dist`; serving it separately requires forwarding `/api` to FastAPI.
+Verified locally: 11 supplied ML tests, 4 API integration tests and 4 hosted-mode tests passed. Hosted tests cover both authentication modes, configuration precedence, public write throttling, reset permissions, assets and API access. Passing synthetic tests is not a real-world accuracy claim. The frontend build produces `frontend/dist`; serving it separately requires forwarding `/api` to FastAPI.
 
 Single-developer handoff: verify installation and seed → rehearse the nine checks above → reset before recording the demo → capture the investigation, graph and four futures. Before any non-demo use, add authentication, authorisation, trusted approval sources, retention limits, migrations, monitoring and independent model validation. Do not expose this prototype to an enterprise network.

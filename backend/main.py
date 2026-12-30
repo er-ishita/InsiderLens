@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager, contextmanager, suppress
 from threading import Lock
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -101,7 +101,9 @@ def pause():
 
 
 @app.post('/api/scenario/reset')
-def reset():
+def reset(request: Request):
+    if getattr(request.state, 'public_demo', False):
+        raise HTTPException(403, 'Reset is disabled in the public demo.')
     with transaction() as conn:
         state.update(running=False, speed=1)
         for table in reversed(db.schema.sorted_tables):
@@ -241,7 +243,7 @@ def choose(simulation_id: int, body: Choice):
 
 
 @app.get('/api/dashboard')
-def dashboard():
+def dashboard(request: Request):
     with db.engine.connect() as conn:
         latest = service.latest(conn, db.activities.c.user_id)
         cases = service.queue(conn)
@@ -250,10 +252,11 @@ def dashboard():
             critical=sum(case['snapshot']['risk_score'] >= 80 and case['status'] in ('Open', 'Investigating') for case in cases),
             high=sum(row['risk_score'] >= 60 for row in latest),
             average=round(sum(row['risk_score'] for row in latest) / max(1, len(latest)), 1))
-        return dict(statistics=stats, users=roster, incidents=cases, latest=latest,
+        return dict(public_demo=getattr(request.state, 'public_demo', False),
+                    statistics=stats, users=roster, incidents=cases, latest=latest,
                     activities=service.events(conn, limit=200), scenario=status(), ml=model())
 
 
 @app.get('/api/dashboard/statistics')
-def statistics():
-    return dashboard()['statistics']
+def statistics(request: Request):
+    return dashboard(request)['statistics']

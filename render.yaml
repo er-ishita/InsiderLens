@@ -10,6 +10,8 @@ services:
     startCommand: python -m uvicorn backend.hosted:create_app --factory --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/health
     envVars:
+      - key: INSIDER_AUTH_ENABLED
+        sync: false
       - key: INSIDER_PASSWORD
         sync: false
       - key: PYTHON_VERSION

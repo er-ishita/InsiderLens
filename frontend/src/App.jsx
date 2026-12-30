@@ -93,9 +93,9 @@ function App() {
         {page===7 && <div className="split"><Panel title="Enterprise replay"><p>Choose an independent synthetic daily snapshot. Live replay adds normal snapshots every {3/(running?data.scenario.speed:speed)} seconds.</p>
           <div className="stack">{employee}<select aria-label="Scenario" value={kind} onChange={event=>scenario(event.target.value)}>{Object.entries(scenarios).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
           <button className="primary" onClick={trigger}><Zap/>Trigger {scenarios[kind]}</button>
-          <button onClick={async()=>{if(confirm('Erase all demo events, cases, notes and decisions and reseed?') && await act('scenario/reset')){select(null);show(null);notify(null);setSpeed(1)}}}>Reset demo data</button></div>
+          {data.public_demo ? <small>Public demo · Reset is disabled.</small> : <button onClick={async()=>{if(confirm('Erase all demo events, cases, notes and decisions and reseed?') && await act('scenario/reset')){select(null);show(null);notify(null);setSpeed(1)}}}>Reset demo data</button>}</div>
           </Panel>{last && <div className="stack"><button onClick={()=>open(last)}>{last.user_id} · {last.activity_type} · {last.download_mb} MB · {last.incident_id?'Investigate':'View profile'} →</button><Evidence row={last}/></div>}</div>}
-        <small>Synthetic data only · Risk indicates review priority, not intent. No real controls are applied.</small>
+        <small>{data.public_demo && 'Public demo · Notes and actions are visible to everyone. '}Synthetic data only · Risk indicates review priority, not intent. No real controls are applied.</small>
       </main></div></div>
 }
 
