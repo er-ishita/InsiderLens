@@ -13,4 +13,5 @@ __pycache__/
 node_modules/
 dist/
 *.log
+/tech_docs.md
 
