@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ScanEye, PanelsTopLeft, Radio, Fingerprint, ScanSearch, Network, GitFork, History, SlidersHorizontal, PanelLeft, Play, Pause, Cpu, Zap} from 'lucide-react'
+import {PanelsTopLeft, Radio, Fingerprint, ScanSearch, Network, GitFork, History, SlidersHorizontal, PanelLeft, Play, Pause, Cpu, Zap, CalendarDays} from 'lucide-react'
+import '@fontsource-variable/manrope/index.css'
 import {api, Panel, scenarios, Evidence} from './shared'
 import {Overview, Monitoring, Cases} from './Overview'
 import {Behaviour, Investigation, Graph} from './Analysis'
@@ -53,7 +54,7 @@ function App() {
   const revision=`${data.activities[0]?.id}-${version}`
   function go(index) {
     save(null)
-    if(window.innerWidth<=1000)toggle(false)
+    if(window.innerWidth<=1050)toggle(false)
     if(index===3 && incident){select(incident.id);user(incident.user_id)}
     navigate(index)
     window.scrollTo(0,0)
@@ -69,14 +70,24 @@ function App() {
   const casePicker=<select aria-label="Incident" value={page===4?caseId??'':incident?.id??''} onChange={event=>{
     const item=data.incidents.find(item=>item.id===Number(event.target.value));select(item?.id??null);if(item)user(item.user_id);save(null)
   }}>{page===4 && <option value="">All account events</option>}{data.incidents.map(item=><option key={item.id} value={item.id}>#{item.id} · {item.user_id} · {item.category}</option>)}</select>
-  const controls=<div className="tools"><select aria-label="Replay speed" value={running?data.scenario.speed:speed} onChange={event=>{const value=Number(event.target.value);setSpeed(value);if(running)act('scenario/start?speed='+value)}}>{[1,2,4,6].map(value=><option key={value} value={value}>{value}×</option>)}</select>
-    <button onClick={()=>act(running?'scenario/pause':'scenario/start?speed='+speed)}>{running?<Pause/>:<Play/>}{running?'Pause':'Start live'}</button>
+  const controls=<div className="tools"><div className="transport"><select aria-label="Replay speed" value={running?data.scenario.speed:speed} onChange={event=>{const value=Number(event.target.value);setSpeed(value);if(running)act('scenario/start?speed='+value)}}>{[1,2,4,6].map(value=><option key={value} value={value}>{value}×</option>)}</select>
+    <button onClick={()=>act(running?'scenario/pause':'scenario/start?speed='+speed)}>{running?<Pause/>:<Play/>}{running?'Pause':'Start live'}</button></div>
     {page!==7 && <button className="primary" onClick={()=>go(7)}><Zap/>Trigger scenario</button>}</div>
   return <div className={collapsed?'shell narrow':'shell'}>
-    <aside><div className="brand"><ScanEye/><span>Insider<b>Lens</b></span></div><small>OPERATIONS</small>
-      {pages.map(([label,Icon],index)=><button key={label} title={label} className={page===index?'active':''} onClick={()=>go(index)}><Icon/><span>{label}</span></button>)}
-      <footer><Cpu/><span>{data.ml.engine} · {offline?'Offline':'Connected'}<small>Isolation Forest / XGBoost</small></span></footer></aside>
-    <div className="workspace"><div className="bar"><button aria-label="Toggle sidebar" onClick={()=>toggle(!collapsed)}><PanelLeft/></button><span>ML · {data.ml.engine}</span><small className="grow">/ Synthetic organisation</small><b className={running?'live':''}>● {offline?'Offline':running?'Live':'Paused'}</b></div>
+    <aside><div className="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M3 18Q18 -5 33 18Q18 41 3 18Z" stroke="currentColor" strokeWidth="2.6"/>
+      <circle cx="18" cy="18" r="6" stroke="currentColor" strokeWidth="3"/><circle cx="21" cy="15" r="2.7" fill="white"/>
+    </svg><span>Insider<b>Lens</b></span></div>
+      {Object.entries({'Monitor':[0,1,2],'Investigate':[3,4,6],'Simulate':[5,7]}).map(([group,indices])=><nav key={group} aria-label={group}>
+        <small>{group}</small>{indices.map(index=>{
+          const [label,Icon]=pages[index]
+          return <button key={label} title={label} aria-label={label} aria-current={page===index?'page':undefined} className={page===index?'active':''} onClick={()=>go(index)}><Icon/><span>{label}</span></button>
+        })}
+      </nav>)}
+      <footer title={offline?'ML offline':'Isolation Forest / XGBoost'}><Cpu/><span>ML engines · {data.ml.engine}<small>{offline?'Offline':'Connected'}</small></span></footer></aside>
+    <div className="workspace"><div className="bar"><button aria-label="Toggle sidebar" onClick={()=>toggle(!collapsed)}><PanelLeft/></button><span>InsiderLens</span><small className="grow">/ &nbsp; Synthetic organisation</small>
+      <time><CalendarDays size={15}/>{new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</time>
+      <b className={offline?'offline':running?'live':''}>{offline?'Offline':running?'Live':'Paused'}</b></div>
       <main><div className="heading"><h1>{pages[page][0]}</h1>{controls}</div>
         {offline && <p role="alert">Disconnected · showing stale data. Retrying…</p>}
         {error && <button role="alert" onClick={()=>fail('')}>{error} ×</button>}

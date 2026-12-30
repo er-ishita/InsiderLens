@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react'
 import {ResponsiveContainer, AreaChart, Area, Tooltip, XAxis, YAxis, CartesianGrid} from 'recharts'
 
-export const colors = {Low:'#33d5b1', Moderate:'#facc61', High:'#ff9657', Critical:'#fb6582'}
+export const colors = {Low:'#6bdcc4', Moderate:'#f2d480', High:'#ffa372', Critical:'#ff8092'}
 export const time = value => new Date(value).toLocaleTimeString('en-GB')
 export const stamp = value => new Date(value).toLocaleString('en-GB')
 export const words = value => value.replaceAll('_',' ')
@@ -33,11 +33,13 @@ export function Risk({row}) {
   return <span className="risk" style={{color:colors[row.risk_level]}}>{row.risk_score} · {row.risk_level}</span>
 }
 
-export function Chart({rows, field, axis, color='#39c8ff'}) {
-  return <ResponsiveContainer width="100%" height={195}><AreaChart data={rows} margin={{right:16,top:10}}>
-    <CartesianGrid vertical={false} stroke="#223348"/><XAxis dataKey={axis} minTickGap={25}/><YAxis width={40} allowDecimals={false}/>
-    <Tooltip contentStyle={{background:'#101e30',borderColor:'#32465e'}}/>
-    <Area name={words(field)} type="monotone" dataKey={field} stroke={color} fill={color} fillOpacity={.12} strokeWidth={2} isAnimationActive={false} dot={rows.length===1}/>
+export function Chart({rows, field, axis, color='#85caff'}) {
+  const fillId = React.useId()
+  return <ResponsiveContainer width="100%" height={185}><AreaChart data={rows} margin={{right:14,top:10}}>
+    <defs><linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1"><stop stopColor={color} stopOpacity={.36}/><stop offset="100%" stopColor={color} stopOpacity={0}/></linearGradient></defs>
+    <CartesianGrid vertical={false} stroke="#ffffff19" strokeDasharray="3 5"/><XAxis axisLine={false} tickLine={false} tickMargin={9} dataKey={axis} minTickGap={22}/><YAxis axisLine={false} tickLine={false} width={32} allowDecimals={false}/>
+    <Tooltip contentStyle={{background:'#14212f',borderColor:'#ffffff26',borderRadius:10}}/>
+    <Area name={words(field)} type="monotone" dataKey={field} stroke={color} fill={`url(#${fillId})`} fillOpacity={1} strokeWidth={2.4} isAnimationActive={false} dot={rows.length===1}/>
   </AreaChart></ResponsiveContainer>
 }
 

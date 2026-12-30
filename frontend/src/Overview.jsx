@@ -1,16 +1,16 @@
 import React, {useState} from 'react'
-import {PieChart, Pie, Cell, Tooltip} from 'recharts'
-import {Users, Radio, ShieldAlert, Siren, TriangleAlert, Gauge} from 'lucide-react'
+import {Users, Radio, ShieldAlert, Siren, TriangleAlert, Gauge, ArrowUpRight, ShieldCheck} from 'lucide-react'
 import {Chart, Panel, Risk, Feed, colors, stamp, statuses, time} from './shared'
 
-export function Cases({rows, open, compact=false}) {
+export function Cases({rows, open, compact=false, go}) {
   const [query, search] = useState('')
   const [status, filter] = useState('')
   const matches = rows.filter(row=>(!status || status===row.status) && [row.id,row.user_id,row.category,row.decision,row.snapshot.risk_level].join(' ').toLowerCase().includes(query.toLowerCase()))
-  return <Panel title={compact?'Recent incidents':'Incident register'} action={<small>{matches.length} cases</small>}>
+  return <Panel title={compact?'Recent incidents':'Incident register'} action={compact?<button className="link" onClick={()=>go(6)}>View history <ArrowUpRight/></button>:<small>{matches.length} cases</small>}>
     {!compact && <div className="tools"><input placeholder="Search cases or decisions" value={query} onChange={event=>search(event.target.value)}/><select value={status} onChange={event=>filter(event.target.value)}><option value="">All statuses</option>{statuses.map(value=><option key={value}>{value}</option>)}</select></div>}
-    {matches.slice(0,compact?4:undefined).map(row=><button key={row.id} className="line" onClick={()=>open(row.snapshot)}><span><b>#{row.id} · {row.user_id}</b> · {row.category}<small>{stamp(row.updated)} · {row.status} {row.decision && ` · ${row.decision}`}</small></span><Risk row={row.snapshot}/></button>)}
-    {!matches.length && <p>No matching incidents. Trigger a scenario to investigate a flagged snapshot.</p>}
+    {matches.slice(0,compact?3:undefined).map(row=><button key={row.id} className="line case" onClick={()=>open(row.snapshot)}>
+      <ShieldAlert style={{color:colors[row.snapshot.risk_level]}}/><span className="grow"><b>{row.category}</b><small>#{row.id} · {row.user_id} · {stamp(row.updated)} · {row.status} {row.decision && ` · ${row.decision}`}</small></span><Risk row={row.snapshot}/></button>)}
+    {!matches.length && <div className="empty"><ShieldCheck/><span>{rows.length?'No matches. Try a different filter.':'No incidents recorded yet.'}</span></div>}
   </Panel>
 }
 
@@ -23,21 +23,54 @@ export function Monitoring({data, open}) {
   </Panel>
 }
 
-export function Overview({data, open, go}) {
-  const metrics = [['employees','Monitored',Users],['active','Active users',Radio],['incidents','Incidents',ShieldAlert],['critical','Open critical',Siren],['high','High or critical',TriangleAlert],['average','Average risk',Gauge]]
+function ActivityVolume({rows}) {
+  const [seconds, setSeconds] = useState(30)
   const buckets = new Map()
-  for(const row of [...data.activities].reverse()) {
-    const minute = Math.floor(Date.parse(row.timestamp)/60000)
-    buckets.set(minute,(buckets.get(minute)||0)+1)
+  for(const row of rows) {
+    const interval = seconds*1000
+    const start = Math.floor(Date.parse(row.timestamp)/interval)*interval
+    buckets.set(start,(buckets.get(start)||0)+1)
   }
-  const volume = [...buckets].sort(([left],[right])=>left-right).map(([minute,count])=>({minute:time(minute*60000).slice(0,5),count}))
-  const distribution = Object.keys(colors).map(name=>({name,value:data.latest.filter(row=>row.risk_level===name).length}))
+  const volume = [...buckets].sort(([left],[right])=>left-right).map(([start,count])=>({interval:time(start).slice(0,seconds<60?8:5),count}))
+  return <Panel title="Activity volume" action={<div className="segmented" aria-label="Bucket size">
+    {[30,60,300].map(size=><button key={size} aria-pressed={seconds===size} onClick={()=>setSeconds(size)}>{size<60?'30s':`${size/60}m`}</button>)}
+  </div>}>
+    <small className="chart-caption">{rows.length} recent snapshots · active intervals only</small>
+    <Chart rows={volume} field="count" axis="interval"/>
+  </Panel>
+}
+
+function Distribution({rows}) {
+  const [focus, setFocus] = useState(null)
+  const levels = Object.entries(colors).map(([name,color])=>({name,color,count:rows.filter(row=>row.risk_level===name).length}))
+  const selected = levels.find(level=>level.name===focus)
+  return <Panel title="Risk distribution" className="distribution">
+    <div className="breakdown">
+      <div className="dial">
+        <svg viewBox="0 0 180 180" aria-hidden="true">
+          <circle cx="90" cy="90" r="83" stroke="#ffffff42" strokeDasharray="1 4.215" strokeWidth="5"/>
+          <circle cx="90" cy="90" r="68" stroke="#ffffff12" strokeWidth="13"/>
+          {levels.map(({name,count,color},index)=>{
+            const start = levels.slice(0,index).reduce((total,item)=>total+item.count,0)
+            return count>0 && <circle key={name} cx="90" cy="90" r="68" pathLength={rows.length} transform="rotate(-90 90 90)" stroke={color} strokeWidth="13" strokeDasharray={`${count} ${rows.length}`} strokeDashoffset={-start} opacity={focus && focus!==name ? .2 : 1}/>
+          })}
+        </svg>
+        <div><strong>{selected?.count??rows.length}</strong><small>{selected?.name??'Active users'}</small></div>
+      </div>
+      <div className="levels">{levels.map(level=><button key={level.name} aria-pressed={focus===level.name} onClick={()=>setFocus(level.name===focus?null:level.name)}>
+        <i style={{background:level.color}}/>{level.name}<b>{level.count}</b>
+      </button>)}</div>
+    </div>
+  </Panel>
+}
+
+export function Overview({data, open, go}) {
+  const metrics = [['employees','Monitored',Users],['active','Active users',Radio],['incidents','Incidents',ShieldAlert],['critical','Open critical',Siren],['high','High or critical',TriangleAlert],['average','Avg. risk',Gauge]]
   return <>
-    <div className="metrics">{metrics.map(([key,label,Icon])=><section key={key}><Icon size={17}/>{label}<strong>{data.statistics[key]}</strong></section>)}</div>
-    <div className="split wide"><Panel title="Activity volume" action={<small>Snapshots / minute · latest 200</small>}><Chart rows={volume} field="count" axis="minute"/></Panel>
-      <Panel title="Risk distribution"><div className="flex items-center justify-around flex-wrap"><PieChart width={168} height={182}><Pie data={distribution} dataKey="value" innerRadius={58} outerRadius={76} stroke="none" isAnimationActive={false}>{distribution.map(item=><Cell key={item.name} fill={colors[item.name]}/>)}</Pie><Tooltip/></PieChart><div>{distribution.map(item=><div key={item.name} className="legend" style={{color:colors[item.name]}}>{item.name} · {item.value}</div>)}</div></div></Panel></div>
-    <div className="split wide"><Cases rows={data.incidents} compact open={open}/><Panel title="Highest priority" action={<small>Latest per account</small>}>
-      {[...data.latest].sort((left,right)=>right.risk_score-left.risk_score).slice(0,4).map(row=><button className="line" key={row.id} onClick={()=>open(row)}>{row.user_id} · {row.department}<Risk row={row}/></button>)}
+    <section className="metrics">{metrics.map(([key,label,Icon])=><div key={key} data-metric={key}><span><Icon size={16}/>{label}</span><strong>{data.statistics[key]}{key==='average'&&<small>/ 100</small>}</strong></div>)}</section>
+    <div className="split wide"><ActivityVolume rows={data.activities}/><Distribution rows={data.latest}/></div>
+    <div className="split wide"><Cases rows={data.incidents} compact open={open} go={go}/><Panel title="Highest priority" action={<small>By account</small>}>
+      {[...data.latest].sort((left,right)=>right.risk_score-left.risk_score).slice(0,3).map(row=><button className="line account" key={row.id} onClick={()=>open(row)}><b>{row.user_id}</b><small className="grow">{row.department}</small><Risk row={row}/></button>)}
     </Panel></div>
     <Panel title="Department risk" action={<small>Average of active accounts</small>}><div className="heat">{[...new Set(data.users.map(user=>user.department))].map(team=>{
       const rows = data.latest.filter(row=>row.department===team)
