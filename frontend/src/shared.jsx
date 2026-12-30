@@ -9,7 +9,7 @@ export const statuses = ['Open','Investigating','Reviewed','False positive','Res
 export const scenarios = {normal:'Normal activity', midnight:'Midnight login', compromise:'Account compromise', exfiltration:'Data exfiltration', backup:'Authorised bulk backup'}
 
 export async function api(path, body, method = body === undefined ? 'GET' : 'POST') {
-  const response = await fetch('/api/' + path, {method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
+  const response = await fetch('/api/' + path, {method, headers:{'Content-Type':'application/json','X-InsiderLens':'dashboard'}, body:JSON.stringify(body)})
   const result = await response.json()
   if (!response.ok) throw Error(Array.isArray(result.detail) ? result.detail.map(item=>item.msg).join('; ') : result.detail || 'API unavailable')
   return result

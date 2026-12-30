@@ -47,7 +47,7 @@ function App() {
       return response
     } catch(problem){fail(problem.message);return null}
   }
-  if(!data)return <main>{offline?'API offline · start FastAPI on port 8000. Retrying…':'Connecting to InsiderLens…'}</main>
+  if(!data)return <main>{offline?'Cannot reach the API. Retrying…':'Connecting to InsiderLens…'}</main>
   const incident=data.incidents.find(item=>item.id===caseId) || data.incidents[0]
   const running=data.scenario.running
   const revision=`${data.activities[0]?.id}-${version}`

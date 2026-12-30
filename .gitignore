@@ -1,4 +1,11 @@
 .venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 .vscode/settings.json
 __pycache__/
 *.pyc
