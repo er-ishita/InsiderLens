@@ -1,0 +1,181 @@
+[
+  {
+    "scenario": "Normal",
+    "input": {
+      "user_id": "EMP_042",
+      "department": "Finance",
+      "timestamp": "2026-12-29T10:30:00+05:30",
+      "activity_type": "file_access",
+      "device_id": "DEV_042",
+      "login_hour": 9,
+      "files_accessed": 10,
+      "download_mb": 50,
+      "sensitive_files": 2,
+      "failed_logins": 0,
+      "new_device": false,
+      "off_hours": false,
+      "permission_violation": false,
+      "usb_connected": false,
+      "approved_activity": false,
+      "event_id": "EVT_0001"
+    },
+    "output": {
+      "event_id": "EVT_0001",
+      "user_id": "EMP_042",
+      "risk_score": 0,
+      "risk_level": "Low",
+      "anomaly_detected": false,
+      "threat_type": "Routine activity",
+      "risk_factors": [],
+      "recommended_action": "Monitor"
+    }
+  },
+  {
+    "scenario": "Midnight",
+    "input": {
+      "user_id": "EMP_042",
+      "department": "Finance",
+      "timestamp": "2026-12-29T00:30:00+05:30",
+      "activity_type": "login",
+      "device_id": "DEV_098",
+      "login_hour": 0,
+      "files_accessed": 0,
+      "download_mb": 0,
+      "sensitive_files": 0,
+      "failed_logins": 0,
+      "new_device": true,
+      "off_hours": true,
+      "permission_violation": false,
+      "usb_connected": false,
+      "approved_activity": false,
+      "event_id": "EVT_0002"
+    },
+    "output": {
+      "event_id": "EVT_0002",
+      "user_id": "EMP_042",
+      "risk_score": 34,
+      "risk_level": "Moderate",
+      "anomaly_detected": true,
+      "threat_type": "Unusual activity",
+      "risk_factors": [
+        "Isolation Forest anomaly signal (+4)",
+        "Unfamiliar device (+18)",
+        "Unusual hours (+12)"
+      ],
+      "recommended_action": "Review"
+    }
+  },
+  {
+    "scenario": "Failed logins",
+    "input": {
+      "user_id": "EMP_042",
+      "department": "Finance",
+      "timestamp": "2026-12-29T00:30:00+05:30",
+      "activity_type": "login",
+      "device_id": "DEV_098",
+      "login_hour": 0,
+      "files_accessed": 0,
+      "download_mb": 0,
+      "sensitive_files": 0,
+      "failed_logins": 4,
+      "new_device": true,
+      "off_hours": true,
+      "permission_violation": false,
+      "usb_connected": false,
+      "approved_activity": false,
+      "event_id": "EVT_0003"
+    },
+    "output": {
+      "event_id": "EVT_0003",
+      "user_id": "EMP_042",
+      "risk_score": 68,
+      "risk_level": "High",
+      "anomaly_detected": true,
+      "threat_type": "Potential account compromise",
+      "risk_factors": [
+        "Isolation Forest anomaly signal (+13)",
+        "Unfamiliar device (+18)",
+        "Unusual hours (+12)",
+        "Repeated failed logins (+25)"
+      ],
+      "recommended_action": "Reauthenticate"
+    }
+  },
+  {
+    "scenario": "Bulk download",
+    "input": {
+      "user_id": "EMP_042",
+      "department": "Finance",
+      "timestamp": "2026-12-29T00:30:00+05:30",
+      "activity_type": "file_download",
+      "device_id": "DEV_098",
+      "login_hour": 0,
+      "files_accessed": 500,
+      "download_mb": 4800,
+      "sensitive_files": 350,
+      "failed_logins": 3,
+      "new_device": true,
+      "off_hours": true,
+      "permission_violation": true,
+      "usb_connected": false,
+      "approved_activity": false,
+      "event_id": "EVT_0004"
+    },
+    "output": {
+      "event_id": "EVT_0004",
+      "user_id": "EMP_042",
+      "risk_score": 100,
+      "risk_level": "Critical",
+      "anomaly_detected": true,
+      "threat_type": "Potential data exfiltration",
+      "risk_factors": [
+        "Isolation Forest anomaly signal (+25)",
+        "files_accessed: 500 vs daily median 10 (+15)",
+        "download_mb: 4800 vs daily median 46.605 (+18)",
+        "sensitive_files: 350 vs daily median 1 (+12)",
+        "Unfamiliar device (+18)",
+        "Unusual hours (+12)",
+        "Repeated failed logins (+25)",
+        "Permission violation (+30)"
+      ],
+      "recommended_action": "Prioritise analyst review"
+    }
+  },
+  {
+    "scenario": "Approved backup",
+    "input": {
+      "user_id": "EMP_042",
+      "department": "Finance",
+      "timestamp": "2026-12-29T10:30:00+05:30",
+      "activity_type": "file_download",
+      "device_id": "DEV_042",
+      "login_hour": 9,
+      "files_accessed": 500,
+      "download_mb": 4800,
+      "sensitive_files": 350,
+      "failed_logins": 0,
+      "new_device": false,
+      "off_hours": false,
+      "permission_violation": false,
+      "usb_connected": false,
+      "approved_activity": true,
+      "event_id": "EVT_0005"
+    },
+    "output": {
+      "event_id": "EVT_0005",
+      "user_id": "EMP_042",
+      "risk_score": 30,
+      "risk_level": "Moderate",
+      "anomaly_detected": true,
+      "threat_type": "Approved bulk activity",
+      "risk_factors": [
+        "Isolation Forest anomaly signal (+25)",
+        "files_accessed: 500 vs daily median 10 (+2)",
+        "download_mb: 4800 vs daily median 46.605 (+2)",
+        "sensitive_files: 350 vs daily median 1 (+1)",
+        "Verified approval reduced volume points"
+      ],
+      "recommended_action": "Review"
+    }
+  }
+]

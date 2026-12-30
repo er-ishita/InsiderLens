@@ -1,0 +1,187 @@
+{
+  "Normal": {
+    "event_id": "EVT_0001",
+    "user_id": "EMP_042",
+    "risk_score": 0,
+    "risk_level": "Low",
+    "anomaly_detected": false,
+    "threat_type": "Routine activity",
+    "risk_factors": [],
+    "recommended_action": "Monitor",
+    "v2": {
+      "review": false,
+      "classifier_score": 0.0011255559511482716,
+      "threshold": 0.17,
+      "historical_device_peers": [],
+      "base_log_odds": -3.1351828575134277,
+      "shap_log_odds": {
+        "file_excess": -0.9441033601760864,
+        "download_excess": 0.04382779449224472,
+        "sensitive_excess": -0.12472256273031235,
+        "failed_logins": -0.6281715035438538,
+        "hour_gap": -0.5941005945205688,
+        "new_device": -0.34622564911842346,
+        "off_hours": -0.11275975406169891,
+        "permission_violation": -0.24992229044437408,
+        "usb_connected": 0.0,
+        "approved_activity": 0.12032610923051834,
+        "other_device_users": 0.010978908278048038,
+        "isolation_score": -0.8282968401908875
+      }
+    }
+  },
+  "Midnight": {
+    "event_id": "EVT_0002",
+    "user_id": "EMP_042",
+    "risk_score": 34,
+    "risk_level": "Moderate",
+    "anomaly_detected": true,
+    "threat_type": "Unusual activity",
+    "risk_factors": [
+      "Isolation Forest anomaly signal (+4)",
+      "Unfamiliar device (+18)",
+      "Unusual hours (+12)"
+    ],
+    "recommended_action": "Review",
+    "v2": {
+      "review": false,
+      "classifier_score": 0.025105778127908707,
+      "threshold": 0.17,
+      "historical_device_peers": [
+        "EMP_098"
+      ],
+      "base_log_odds": -3.1351828575134277,
+      "shap_log_odds": {
+        "file_excess": -0.6223223805427551,
+        "download_excess": -0.12600551545619965,
+        "sensitive_excess": -0.18963640928268433,
+        "failed_logins": -0.832997739315033,
+        "hour_gap": 1.0586040019989014,
+        "new_device": 0.7766203880310059,
+        "off_hours": 0.5610993504524231,
+        "permission_violation": -0.3202185332775116,
+        "usb_connected": 0.0,
+        "approved_activity": 0.15296024084091187,
+        "other_device_users": -0.2805519104003906,
+        "isolation_score": -0.7016000747680664
+      }
+    }
+  },
+  "Failed logins": {
+    "event_id": "EVT_0003",
+    "user_id": "EMP_042",
+    "risk_score": 68,
+    "risk_level": "High",
+    "anomaly_detected": true,
+    "threat_type": "Potential account compromise",
+    "risk_factors": [
+      "Isolation Forest anomaly signal (+13)",
+      "Unfamiliar device (+18)",
+      "Unusual hours (+12)",
+      "Repeated failed logins (+25)"
+    ],
+    "recommended_action": "Reauthenticate",
+    "v2": {
+      "review": true,
+      "classifier_score": 0.8761971592903137,
+      "threshold": 0.17,
+      "historical_device_peers": [
+        "EMP_098"
+      ],
+      "base_log_odds": -3.1351828575134277,
+      "shap_log_odds": {
+        "file_excess": -0.3152429163455963,
+        "download_excess": 0.09066291898488998,
+        "sensitive_excess": -0.14597412943840027,
+        "failed_logins": 3.1501314640045166,
+        "hour_gap": 1.071431040763855,
+        "new_device": 1.3119374513626099,
+        "off_hours": 0.35169264674186707,
+        "permission_violation": -0.2979940176010132,
+        "usb_connected": 0.0,
+        "approved_activity": 0.15319056808948517,
+        "other_device_users": -0.1824905425310135,
+        "isolation_score": -0.09526145458221436
+      }
+    }
+  },
+  "Bulk download": {
+    "event_id": "EVT_0004",
+    "user_id": "EMP_042",
+    "risk_score": 100,
+    "risk_level": "Critical",
+    "anomaly_detected": true,
+    "threat_type": "Potential data exfiltration",
+    "risk_factors": [
+      "Isolation Forest anomaly signal (+25)",
+      "files_accessed: 500 vs daily median 10 (+15)",
+      "download_mb: 4800 vs daily median 46.605 (+18)",
+      "sensitive_files: 350 vs daily median 1 (+12)",
+      "Unfamiliar device (+18)",
+      "Unusual hours (+12)",
+      "Repeated failed logins (+25)",
+      "Permission violation (+30)"
+    ],
+    "recommended_action": "Prioritise analyst review",
+    "v2": {
+      "review": true,
+      "classifier_score": 0.9891754984855652,
+      "threshold": 0.17,
+      "historical_device_peers": [
+        "EMP_098"
+      ],
+      "base_log_odds": -3.1351828575134277,
+      "shap_log_odds": {
+        "file_excess": 1.23919677734375,
+        "download_excess": -0.4311616122722626,
+        "sensitive_excess": 0.2687325179576874,
+        "failed_logins": 1.7460626363754272,
+        "hour_gap": 0.6234797239303589,
+        "new_device": 1.1084519624710083,
+        "off_hours": 0.4989107847213745,
+        "permission_violation": 2.043092966079712,
+        "usb_connected": 0.0,
+        "approved_activity": 0.2758972644805908,
+        "other_device_users": -0.18459777534008026,
+        "isolation_score": 0.4621759355068207
+      }
+    }
+  },
+  "Approved backup": {
+    "event_id": "EVT_0005",
+    "user_id": "EMP_042",
+    "risk_score": 30,
+    "risk_level": "Moderate",
+    "anomaly_detected": true,
+    "threat_type": "Approved bulk activity",
+    "risk_factors": [
+      "Isolation Forest anomaly signal (+25)",
+      "files_accessed: 500 vs daily median 10 (+2)",
+      "download_mb: 4800 vs daily median 46.605 (+2)",
+      "sensitive_files: 350 vs daily median 1 (+1)",
+      "Verified approval reduced volume points"
+    ],
+    "recommended_action": "Review",
+    "v2": {
+      "review": false,
+      "classifier_score": 0.007433788850903511,
+      "threshold": 0.17,
+      "historical_device_peers": [],
+      "base_log_odds": -3.1351828575134277,
+      "shap_log_odds": {
+        "file_excess": 1.5697858333587646,
+        "download_excess": 0.12105584144592285,
+        "sensitive_excess": 0.10080906748771667,
+        "failed_logins": -0.3067408502101898,
+        "hour_gap": -0.47998666763305664,
+        "new_device": -0.37491464614868164,
+        "off_hours": -0.04501209408044815,
+        "permission_violation": -0.31991782784461975,
+        "usb_connected": 0.0,
+        "approved_activity": -2.2339746952056885,
+        "other_device_users": 0.010137244127690792,
+        "isolation_score": 0.19968357682228088
+      }
+    }
+  }
+}

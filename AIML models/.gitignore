@@ -1,0 +1,30 @@
+# Local Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# Local configuration and experiment outputs
+.env
+.env.*
+!.env.example
+*.log
+mlruns/
+wandb/
+checkpoints/
+
+# Keep the synthetic baseline, inference artifacts and regression fixtures.
+/data/*
+!/data/history.csv
+/v2/results/*
+!/v2/results/model.json
+!/v2/results/metrics.json
+!/v2/results/labelled.csv
+!/v2/results/test_predictions.csv
+!/v2/results/examples.json
